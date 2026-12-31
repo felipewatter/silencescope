@@ -1,0 +1,8 @@
+[
+  {
+    "id": "m1",
+    "startsAt": "2026-12-30T10:05:00Z",
+    "endsAt": "2026-12-30T10:25:00Z",
+    "matchers": [{"name":"site","value":"east","isRegex":false}]
+  }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "id": "m1",
+    "startsAt": "2026-12-30T10:05:00Z",
+    "endsAt": "2026-12-30T10:25:00Z",
+    "matchers": [
+      {
+        "name": "site",
+        "value": "east",
+        "isRegex": false
+      }
+    ]
+  },
+  {
+    "id": "m2",
+    "startsAt": "2026-12-30T10:25:00Z",
+    "endsAt": "2026-12-30T10:35:00Z",
+    "matchers": [
+      {
+        "name": "alertname",
+        "value": "Probe.*",
+        "isRegex": true,
+        "isEqual": true
+      }
+    ]
+  }
+]

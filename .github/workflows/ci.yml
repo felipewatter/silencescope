@@ -1,0 +1,98 @@
+name: CI and release
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: silencescope-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  tests:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ['3.11', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Test and verify wheel in an isolated environment
+        run: |
+          python -m pip install .
+          python -m pip check
+          python -m unittest discover -s tests -v
+          python -m pip wheel --no-deps . -w dist
+          python scripts/smoke.py dist
+  package:
+    needs: tests
+    outputs:
+      artifact: ${{ steps.asset.outputs.name }}
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'felipewatter/silencescope'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Build from sdist and test the exact wheel
+        run: |
+          python -m pip install 'build>=1.2,<2'
+          python -m build
+          python scripts/smoke.py dist
+          cp RELEASE_NOTES.md dist/
+      - id: asset
+        run: echo "name=release-$GITHUB_SHA-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ steps.asset.outputs.name }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+  release:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Publish only the tested revision
+        env:
+          ASSET: ${{ needs.package.outputs.artifact }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" -n "$ASSET" -D dist
+          cd dist
+          shopt -s nullglob
+          wheels=(silencescope-*-py3-none-any.whl)
+          test "${#wheels[@]}" = 1
+          [[ "${wheels[0]}" =~ ^silencescope-([0-9]+\.[0-9]+\.[0-9]+)-py3-none-any\.whl$ ]]
+          version="${BASH_REMATCH[1]}"
+          tag="v$version"
+          source="silencescope-$version.tar.gz"
+          grep -Fxq "# SilenceScope $tag" RELEASE_NOTES.md
+          sha256sum "${wheels[0]}" "$source" | diff - SHA256SUMS
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Published version preserved."
+            exit 0
+          fi
+          test -z "$(git ls-remote --tags "https://github.com/$GH_REPO.git" "refs/tags/$tag")"
+          gh release create "$tag" "${wheels[0]}" "$source" SHA256SUMS \
+            --target "$GITHUB_SHA" --title "SilenceScope $tag" --notes-file RELEASE_NOTES.md

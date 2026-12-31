@@ -1,0 +1,109 @@
+{
+    "alerts": [
+        {
+            "added": [
+                {
+                    "end": "2026-12-30T10:40:00Z",
+                    "start": "2026-12-30T10:25:00Z"
+                }
+            ],
+            "addedUs": 900000000,
+            "id": "api",
+            "intervals": [
+                {
+                    "end": "2026-12-30T10:40:00Z",
+                    "start": "2026-12-30T10:05:00Z"
+                }
+            ],
+            "longestUs": 2100000000,
+            "matched": [
+                "m1",
+                "m3"
+            ],
+            "removed": [],
+            "removedUs": 0,
+            "totalUs": 2100000000,
+            "unapproved": [
+                {
+                    "end": "2026-12-30T10:40:00Z",
+                    "silence": "m3",
+                    "start": "2026-12-30T10:15:00Z"
+                }
+            ]
+        },
+        {
+            "added": [
+                {
+                    "end": "2026-12-30T10:35:00Z",
+                    "start": "2026-12-30T10:20:00Z"
+                }
+            ],
+            "addedUs": 900000000,
+            "id": "probe",
+            "intervals": [
+                {
+                    "end": "2026-12-30T10:35:00Z",
+                    "start": "2026-12-30T10:20:00Z"
+                }
+            ],
+            "longestUs": 900000000,
+            "matched": [
+                "m2"
+            ],
+            "removed": [],
+            "removedUs": 0,
+            "totalUs": 900000000,
+            "unapproved": []
+        }
+    ],
+    "baseline": true,
+    "decision": "BLOCK",
+    "denyNew": false,
+    "groups": [
+        {
+            "deficitUs": 900000000,
+            "deficits": [
+                {
+                    "available": 0,
+                    "end": "2026-12-30T10:35:00Z",
+                    "start": "2026-12-30T10:20:00Z"
+                }
+            ],
+            "id": "checkout",
+            "minimum": 1,
+            "mutedBy": {
+                "api": [
+                    "m1",
+                    "m3"
+                ],
+                "probe": [
+                    "m2"
+                ]
+            },
+            "worstAt": "2026-12-30T10:20:00Z"
+        }
+    ],
+    "horizon": {
+        "end": "2026-12-30T11:00:00Z",
+        "start": "2026-12-30T10:00:00Z"
+    },
+    "schema": 1,
+    "violations": [
+        {
+            "alert": "api",
+            "code": "SS01"
+        },
+        {
+            "alert": "api",
+            "code": "SS02"
+        },
+        {
+            "alert": "api",
+            "code": "SS03"
+        },
+        {
+            "code": "SS04",
+            "group": "checkout"
+        }
+    ]
+}

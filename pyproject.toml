@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77,<86"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "silencescope"
+version = "1.0.0"
+description = "Offline Alertmanager silence impact analysis, quorum checks and change review"
+readme = "README.en.md"
+requires-python = ">=3.11"
+authors = [{name = "Felipe Watter"}]
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.scripts]
+silencescope = "silencescope.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/felipewatter/silencescope"
+Issues = "https://github.com/felipewatter/silencescope/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]

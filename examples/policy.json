@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "startsAt": "2026-12-30T10:00:00Z",
+  "endsAt": "2026-12-30T11:00:00Z",
+  "alerts": [
+    {"id":"api","labels":{"alertname":"APIError","severity":"critical","site":"east"},"maxTotalSeconds":1800,"maxContinuousSeconds":1500},
+    {"id":"probe","labels":{"alertname":"ProbeFailed","severity":"critical","site":"west"},"maxTotalSeconds":1200,"maxContinuousSeconds":1200}
+  ],
+  "groups": [
+    {"id":"checkout","members":["api","probe"],"minUnsilenced":1}
+  ],
+  "approvals": [
+    {"ticket":"CHG-17","alert":"api","silence":"m1","startsAt":"2026-12-30T10:05:00Z","endsAt":"2026-12-30T10:25:00Z"},
+    {"ticket":"CHG-18","alert":"probe","silence":"m2","startsAt":"2026-12-30T10:20:00Z","endsAt":"2026-12-30T10:35:00Z"}
+  ]
+}
